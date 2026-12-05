@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro de Atendimentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .table-container::-webkit-scrollbar { height: 8px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f1f1; }
+        .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .table-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes slideIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <main class="w-full max-w-5xl space-y-8">
+        
+        <!-- Header -->
+        <header class="text-center">
+            <h1 class="text-3xl font-bold text-sky-700 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-headset"></i> Ouvidoria Judicial<br>
+                * Atendimentos *
+            </h1>
+            <p class="text-slate-500 mt-2">Preencha os dados abaixo para registrar um novo atendimento.</p>
+        </header>
+
+        <!-- Form Section -->
+        <section class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+            <div class="bg-sky-600 px-6 py-4 border-b border-sky-700">
+                <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <i class="fa-regular fa-pen-to-square"></i> Novo Registro
+                </h2>
+            </div>
+            
+            <form id="atendimento-form" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label for="data" class="block text-sm font-medium text-slate-700">Data do Atendimento <span class="text-red-500">*</span></label>
+                        <input type="date" id="data" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="turno" class="block text-sm font-medium text-slate-700">Turno <span class="text-red-500">*</span></label>
+                        <select id="turno" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white">
+                            <option value="Matutino">Matutino</option>
+                            <option value="Vespertino">Vespertino</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="atendente" class="block text-sm font-medium text-slate-700">Atendente <span class="text-red-500">*</span></label>
+                        <select id="atendente" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white">
+                            <option value="" disabled selected>Selecione o atendente</option>
+      			    <option value="Alexandre">Alexandre</option>
+                            <option value="Ariane">Ariane</option>
+                            <option value="Carlos">Carlos</option>
+                            <option value="Cristina">Cristina</option>
+			    <option value="Eduardo">Eduardo</option>							
+			    <option value="Elba">Elba</option>
+                            <option value="Fábio">Fábio</option>
+                            <option value="Ivani">Ivani</option>
+                            <option value="Jeanne">Jeanne</option>
+                            <option value="João">João</option>
+                            <option value="Mabel">Mabel</option>
+                            <option value="Benedita">Benedita</option>
+                            <option value="Patrícia">Patrícia</option>
+                            <option value="Rita">Rita</option>
+                            <option value="Veridiane">Veridiane</option>
+			    <option value="Victoria">Victoria</option>
+			    <option value="Yuri">Yuri</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="tipo" class="block text-sm font-medium text-slate-700">Tipo (Canal) <span class="text-red-500">*</span></label>
+                        <select id="tipo" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white">
+                            <option value="" disabled selected>Selecione o canal</option>
+                            <option value="Carta">Carta</option>
+                            <option value="CNJ">CNJ</option>
+                            <option value="E-mail">E-mail</option>
+                            <option value="Ofício">Ofício</option>
+                            <option value="Presencial">Presencial</option>
+                            <option value="SEI">SEI</option>
+                            <option value="SIC">SIC</option>
+                            <option value="Telefônico">Telefônico</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <h3 class="text-md font-semibold text-slate-800 mb-2">Dados do Solicitante</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label for="solicitante" class="block text-sm font-medium text-slate-700">Nome Completo <span class="text-red-500">*</span></label>
+                        <input type="text" id="solicitante" placeholder="Ex: Maria Joana da Silva" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                    </div>
+                    <div class="space-y-1 relative">
+                        <label for="contato" class="block text-sm font-medium text-slate-700">Contato (Opcional)</label>
+                        <input type="text" id="contato" placeholder="Ex: E-mail, celular ou em branco" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                    </div>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <h3 class="text-md font-semibold text-slate-800 mb-2">Classificação e Encerramento</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label for="motivo" class="block text-sm font-medium text-slate-700">Motivo da Solicitação <span class="text-red-500">*</span></label>
+                        <select id="motivo" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white">
+                            <option value="" disabled selected>Selecione o motivo</option>
+                            <option value="CEAV">CEAV</option>
+                            <option value="Denúncia">Denúncia</option>
+                            <option value="Elogio">Elogio</option>
+                            <option value="Extrajudicial">Extrajudicial</option>
+                            <option value="Fora do escopo">Fora do escopo</option>
+                            <option value="Informação processual">Informação processual</option>
+                            <option value="Reclamação processual">Reclamação processual</option>
+                            <option value="Solicitação de informação">Solicitação de informação</option>
+                            <option value="Sugestão">Sugestão</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Registrou manifestação formal? <span class="text-red-500">*</span></label>
+                        <div class="flex gap-4 items-center h-10">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="manifestacao" value="Não" class="w-4 h-4 text-sky-600 border-slate-300 focus:ring-sky-500" checked>
+                                <span class="ml-2 text-slate-700">Não</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="manifestacao" value="Sim" class="w-4 h-4 text-sky-600 border-slate-300 focus:ring-sky-500">
+                                <span class="ml-2 text-slate-700">Sim</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="num-manifestacao-container" class="space-y-1 hidden">
+                        <label for="numeroManifestacao" class="block text-sm font-medium text-slate-700">Número da Manifestação <span class="text-red-500">*</span></label>
+                        <input type="text" id="numeroManifestacao" placeholder="Ex: 12159/2026" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                    </div>
+
+                    <div class="space-y-1 md:col-span-2">
+                        <label for="observacoes" class="block text-sm font-medium text-slate-700">Observações</label>
+                        <textarea id="observacoes" rows="2" placeholder="Insira detalhes adicionais aqui..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Botões -->
+                <div class="flex justify-between items-center pt-4">
+                    <button type="button" id="btnBaixar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-5 rounded-lg shadow-sm transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i> Baixar CSV
+                    </button>
+                    <div class="flex gap-3">
+                        <button type="button" id="btnCancelar" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2.5 px-6 rounded-lg shadow-sm transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Cancelar
+                        </button>
+                        <button type="submit" id="btnSalvar" class="bg-sky-600 hover:bg-sky-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Registrar Atendimento
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden mt-8">
+            <div class="bg-slate-100 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> Tabela de Registros
+                </h2>
+                <span class="text-sm text-slate-500"><i class="fa-solid fa-cloud"></i> Sincronizado</span>
+            </div>
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead>
+                        <tr class="bg-sky-600 text-white text-sm">
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Data</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Turno</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Atendente</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Tipo</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Solicitante</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Contato</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Motivo</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500 text-center">Manifestação</th>
+                            <th class="py-3 px-4 font-semibold border-r border-sky-500">Observações</th>
+                            <th class="py-3 px-4 font-semibold text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaDados" class="text-sm divide-y divide-slate-200">
+                        <tr><td colspan="10" class="text-center py-6 text-slate-500">Carregando dados...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ========================================================
+        // ⚠️ COLE SUAS CHAVES DO FIREBASE ABAIXO ⚠️
+        // ========================================================
+        const firebaseConfig = {
+    	    apiKey: "AIzaSyDuo9pxEw1cY7mIKzTFAGcBWfwFQH1rn8w",
+            authDomain: "ouvidoria-atendimentos.firebaseapp.com",
+            projectId: "ouvidoria-atendimentos",
+            storageBucket: "ouvidoria-atendimentos.firebasestorage.app",
+            messagingSenderId: "634180088942",
+            appId: "1:634180088942:web:5d861ed8b9d4656f80a27f"
+        };
+        // ========================================================
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let idEdicao = null; 
+        let atendimentosCSV = []; 
+        
+        // Data de hoje por padrão
+        document.getElementById('data').valueAsDate = new Date();
+
+        // Toast elegante
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-500' : 'bg-red-500';
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-circle-exclamation';
+            toast.className = `toast-enter flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-lg"></i><span class="font-medium">${message}</span>`;
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-100%)';
+                toast.style.transition = 'all 0.3s ease-in';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Mostrar/Esconder campo de Manifestação
+        const numContainer = document.getElementById('num-manifestacao-container');
+        const numInput = document.getElementById('numeroManifestacao');
+        document.querySelectorAll('input[name="manifestacao"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'Sim') {
+                    numContainer.classList.remove('hidden');
+                    numInput.required = true;
+                } else {
+                    numContainer.classList.add('hidden');
+                    numInput.required = false;
+                    numInput.value = '';
+                }
+            });
+        });
+
+        // Carregar Dados
+        const q = query(collection(db, "atendimentos"), orderBy("criadoEm", "desc"));
+        onSnapshot(q, (snapshot) => {
+            const tabelaDados = document.getElementById('tabelaDados');
+            tabelaDados.innerHTML = ""; 
+            atendimentosCSV = []; 
+
+            if(snapshot.empty) {
+                tabelaDados.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-500">Nenhum registro encontrado.</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((documento) => {
+                const dado = documento.data();
+                atendimentosCSV.push(dado);
+
+                let dataBR = dado.data;
+                if(dado.data && dado.data.includes('-')){
+                    const p = dado.data.split('-');
+                    dataBR = `${p[2]}/${p[1]}/${p[0]}`;
+                }
+                
+                // Formatação visual da manifestação na tabela
+                let txtManifestacao = dado.manifestacao === 'Sim' ? 'Não' : (dado.manifestacao || 'Não');
+                let classeManifestacao = '';
+                if(dado.manifestacao && dado.manifestacao.includes('Sim')) {
+                    classeManifestacao = 'font-medium text-emerald-600';
+                    const num = dado.manifestacao.replace('Sim - Nº ', '');
+                    txtManifestacao = `Sim<br><span class="text-xs text-slate-500 font-normal">Nº ${num}</span>`;
+                }
+
+                const linha = document.createElement("tr");
+                linha.className = 'hover:bg-slate-50 transition-colors';
+                linha.innerHTML = `
+                    <td class="py-3 px-4 border-r border-slate-200">${dataBR || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200">${dado.turno || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200">${dado.atendente || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200">${dado.tipo || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200">${dado.solicitante || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200 text-sky-600">${dado.contato || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200">${dado.motivo || ''}</td>
+                    <td class="py-3 px-4 border-r border-slate-200 text-center ${classeManifestacao}">${txtManifestacao}</td>
+                    <td class="py-3 px-4 border-r border-slate-200 truncate max-w-xs" title="${dado.observacoes || ''}">${dado.observacoes || ''}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button type="button" class="acao-editar text-sky-600 hover:text-sky-800 p-1" data-id="${documento.id}" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                    </td>
+                `;
+                tabelaDados.appendChild(linha);
+            });
+
+            document.querySelectorAll('.acao-editar').forEach(botao => {
+                botao.addEventListener('click', (e) => prepararEdicao(e.currentTarget.dataset.id));
+            });
+        });
+
+        window.prepararEdicao = function(id) {
+            idEdicao = id;
+            
+            const q2 = query(collection(db, "atendimentos"));
+            onSnapshot(q2, (snapshot) => {
+                snapshot.forEach((doc) => {
+                    if(doc.id === id) {
+                        const dado = doc.data();
+                        document.getElementById('data').value = dado.data;
+                        document.getElementById('turno').value = dado.turno;
+                        document.getElementById('atendente').value = dado.atendente;
+                        document.getElementById('tipo').value = dado.tipo;
+                        document.getElementById('solicitante').value = dado.solicitante;
+                        document.getElementById('contato').value = dado.contato || '';
+                        document.getElementById('motivo').value = dado.motivo;
+                        document.getElementById('observacoes').value = dado.observacoes || '';
+                        
+                        if(dado.manifestacao && dado.manifestacao.includes("Sim")) {
+                            document.querySelector('input[name="manifestacao"][value="Sim"]').checked = true;
+                            numContainer.classList.remove('hidden');
+                            numInput.required = true;
+                            numInput.value = dado.manifestacao.replace("Sim - Nº ", "") || '';
+                        } else {
+                            document.querySelector('input[name="manifestacao"][value="Não"]').checked = true;
+                            numContainer.classList.add('hidden');
+                            numInput.required = false;
+                            numInput.value = '';
+                        }
+                    }
+                });
+            });
+
+            const btnSalvar = document.getElementById('btnSalvar');
+            btnSalvar.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Atualizar Atendimento';
+            btnSalvar.classList.replace('bg-sky-600', 'bg-amber-500');
+            btnSalvar.classList.replace('hover:bg-sky-700', 'hover:bg-amber-600');
+            document.getElementById('btnCancelar').classList.remove('hidden');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Modo de edição ativado.');
+        }
+
+        document.getElementById('atendimento-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btnSalvar = document.getElementById('btnSalvar');
+            const txtOriginal = btnSalvar.innerHTML;
+            btnSalvar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            btnSalvar.disabled = true;
+
+            const opManifestacao = document.querySelector('input[name="manifestacao"]:checked').value;
+            let manifestacaoFinal = opManifestacao;
+            if(opManifestacao === 'Sim') {
+                manifestacaoFinal = "Sim - Nº " + numInput.value;
+            }
+
+            const dadosRegistro = {
+                data: document.getElementById('data').value,
+                turno: document.getElementById('turno').value,
+                atendente: document.getElementById('atendente').value,
+                tipo: document.getElementById('tipo').value,
+                solicitante: document.getElementById('solicitante').value,
+                contato: document.getElementById('contato').value,
+                motivo: document.getElementById('motivo').value,
+                manifestacao: manifestacaoFinal,
+                observacoes: document.getElementById('observacoes').value,
+            };
+
+            try {
+                if(idEdicao) {
+                    const docRef = doc(db, "atendimentos", idEdicao);
+                    await updateDoc(docRef, dadosRegistro);
+                    showToast("Registro atualizado com sucesso!");
+                    cancelarEdicao();
+                } else {
+                    dadosRegistro.criadoEm = serverTimestamp();
+                    await addDoc(collection(db, "atendimentos"), dadosRegistro);
+                    showToast("Novo atendimento registrado!");
+                    
+                    // Reset parcial: mantém data, turno e atendente
+                    document.getElementById('solicitante').value = '';
+                    document.getElementById('contato').value = '';
+                    document.getElementById('observacoes').value = '';
+                    document.querySelector('input[name="manifestacao"][value="Não"]').checked = true;
+                    numContainer.classList.add('hidden');
+                    numInput.required = false;
+                    numInput.value = '';
+                }
+            } catch (erro) {
+                showToast("Erro de conexão. Verifique suas chaves.", "error");
+                console.error(erro);
+            } finally {
+                btnSalvar.innerHTML = txtOriginal;
+                btnSalvar.disabled = false;
+            }
+        });
+
+        document.getElementById('btnCancelar').addEventListener('click', cancelarEdicao);
+        
+        function cancelarEdicao() {
+            idEdicao = null;
+            const btnSalvar = document.getElementById('btnSalvar');
+            btnSalvar.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Registrar Atendimento';
+            btnSalvar.classList.replace('bg-amber-500', 'bg-sky-600');
+            btnSalvar.classList.replace('hover:bg-amber-600', 'hover:bg-sky-700');
+            document.getElementById('btnCancelar').classList.add('hidden');
+            document.getElementById('atendimento-form').reset();
+            document.getElementById('data').valueAsDate = new Date();
+            numContainer.classList.add('hidden');
+            numInput.required = false;
+        }
+
+        // Download CSV
+        document.getElementById('btnBaixar').onclick = function() {
+            if (atendimentosCSV.length === 0) { 
+                showToast("Não há dados para baixar.", "error"); 
+                return; 
+            }
+            let csv = "Data;Turno;Atendente;Tipo;Solicitante;Contato;Motivo;Manifestacao;Observacoes\n";
+            atendimentosCSV.forEach(d => {
+                let safeData = (txt) => txt ? String(txt).replace(/;/g, ",").replace(/\n/g, " ") : '';
+                csv += `"${safeData(d.data)}";"${safeData(d.turno)}";"${safeData(d.atendente)}";"${safeData(d.tipo)}";"${safeData(d.solicitante)}";"${safeData(d.contato)}";"${safeData(d.motivo)}";"${safeData(d.manifestacao)}";"${safeData(d.observacoes)}"\n`;
+            });
+            let link = document.createElement("a");
+            link.setAttribute("href", encodeURI("data:text/csv;charset=utf-8,\uFEFF" + csv));
+            link.setAttribute("download", "atendimentos_ouvidoria.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Planilha gerada com sucesso!");
+        };
+    </script>
+</body>
+</html>
